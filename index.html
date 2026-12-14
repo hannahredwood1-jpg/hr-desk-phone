@@ -125,10 +125,11 @@ function render(){
     :'<b>Flat and watching.</b> Checking NQ, ES and gold every minute.';
   const OS={working:['w','WORKING'],filled:['f','FILLED'],closed:['f','CLOSED'],expired:['x','EXPIRED'],cancelled:['x','CANCELLED']};
   const lv={take:'take',exit:'win',guard:'stop',skip:'skip',setup:'skip',critical:'loss',warning:'stop'};
-  $('#sub').textContent='practice · updated '+hm(s.pushed_at||last.created_at)+' NY';
+  const isEval=!!ac.number&&!/PRAC/i.test(ac.number);
+  $('#sub').textContent=(isEval?'eval':'practice')+' · updated '+hm(s.pushed_at||last.created_at)+' NY';
   $('#app').innerHTML=`
   <div class="p"><p class="now">${head}</p></div>
-  <div class="acard"><div class="hd">Practice account · PNTM</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX practice · ${esc(ac.mode||'paper')} orders</div>
+  <div class="acard"><div class="hd">${isEval?'Topstep '+esc(String(ac.name||'').replace('topstep_','').toUpperCase())+' evaluation':'Practice account'} · PNTM</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX ${esc(ac.number||'practice')} · ${isEval?'real orders':'practice orders'}</div>
     <div class="stats"><div><small>Today</small><b class="${cls(ac.day_pnl)}">${usd(ac.day_pnl)}</b></div><div><small>Profit</small><b class="${cls(profit)}">${usd(profit)}</b></div>
     <div><small>Room to daily stop</small><b>${bal(roomD)}</b></div><div><small>Room to max loss</small><b>${bal(roomM)}</b></div></div>
     <div class="prog"><div class="lab"><span>Profit target</span><span>${target?usd(profit)+' / '+bal(target):'—'}</span></div><div class="tr"><i style="width:${(pct*100).toFixed(1)}%"></i></div></div></div>
