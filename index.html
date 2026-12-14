@@ -90,6 +90,7 @@ const tday=t=>NYD.format(new Date(t+6*3600e3));
 let code=null,last=null,err=null;
 try{code=localStorage.getItem('hrdesk.view')}catch(e){}
 const m=location.hash.match(/k=([A-Za-z0-9_\-]+)/);if(m){code=m[1];try{localStorage.setItem('hrdesk.view',code)}catch(e){}}
+const acctNum=s=>{const a=(s&&s.account)||{};if(a.number)return a.number;const m=(Array.isArray(s&&s.log)?s.log.join('\n'):String((s&&s.log)||'')).match(/orders go to ProjectX account (\S+?);/);try{if(m){localStorage.setItem('hrdesk.acct',m[1]);return m[1]}return localStorage.getItem('hrdesk.acct')}catch(e){return m?m[1]:null}};
 function chip(k,t){$('#chip').className='chip '+k;$('#chipT').textContent=t}
 function gate(msg){chip('','LOCKED');$('#app').innerHTML=`<div class="gate"><img src="icon-180.png" alt=""><b style="font-size:18px">Enter your viewer code</b><span class="mute">Scan the QR code from your Mac, or type the code shown there.</span>${msg?`<span class="neg">${esc(msg)}</span>`:''}<input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="viewer code"><button id="go">Open the desk</button></div>`;
   $('#go').onclick=()=>{code=$('#c').value.trim();try{localStorage.setItem('hrdesk.view',code)}catch(e){}load()}}
@@ -110,6 +111,7 @@ function meter(l,u,mx,txt){const f=Math.max(0,Math.min(1,mx?u/mx:0)),k=f>.66?'ba
 function render(){
   if(!last){chip('','NO DATA');$('#app').innerHTML='<div class="p"><p class="now">No status yet. Start the bot from the HR Trading Desk app on your Mac.</p></div>';return}
   const s=last.status||{},ac=s.account||{},hb=s.heartbeat||{},P=parse(s.thoughts||[]),now=Date.now(),today=tday(now);
+  if(!ac.number)ac.number=acctNum(s);
   const dec=P.dec.filter(d=>tday(d.t)===today),ords=P.orders.filter(o=>tday(o.t)===today),open=s.open_positions||[],T=s.trades||[];
   const work=[...ords].reverse().find(o=>o.status==='working');
   const age=(now-new Date(s.pushed_at||last.created_at))/1000,bars=hb.last_bar?(now-new Date(hb.last_bar))/1000:Infinity;
