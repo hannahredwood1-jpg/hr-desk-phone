@@ -63,6 +63,15 @@ main{padding:12px;display:grid;gap:12px}
 .console p{margin:0 0 3px}.tm{color:#5a616b}.k{font-weight:700;letter-spacing:.05em}
 .k.take{color:#ff6b1a}.k.win{color:#2fd36b}.k.loss{color:#f2475f}.k.stop{color:#fbb315}.k.skip{color:#8b929c}
 .pos{color:var(--good)}.neg{color:var(--bad)}.mute{color:var(--ink3)}
+.stmt{border:1px solid var(--edge);border-radius:12px;padding:14px;background:radial-gradient(400px 160px at 100% 0,var(--accbg),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
+.stmt .hd{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.stmt .v{font:700 clamp(38px,11vw,56px)/1.05 var(--mono);margin:6px 0 2px}
+.stmt .sub{color:var(--ink3);font-size:12.5px}
+.accts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.accts button{all:unset;cursor:pointer;display:block;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--panel2)}
+.accts button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.accts small{display:block;font:500 10px var(--mono);letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accts b{font:600 16px var(--mono)}.accts i{font-style:normal;font:500 10.5px var(--mono);color:var(--ink3);display:block}
 .note{color:var(--ink3);font-size:12px;margin:8px 0 0}
 .gate{display:grid;gap:10px;place-items:center;text-align:center;padding:40px 18px}
 .gate img{width:96px;height:96px;border-radius:22px;box-shadow:0 20px 50px -20px var(--glow)}
@@ -87,7 +96,8 @@ const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-d
 const hm=t=>{try{return NYF.format(new Date(t))}catch(e){return ''}};
 const NYD=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
 const tday=t=>NYD.format(new Date(t+6*3600e3));
-let code=null,last=null,err=null;
+let code=null,last=null,all=[],err=null,pick=null;
+try{pick=localStorage.getItem('hrdesk.pick')}catch(e){}
 try{code=localStorage.getItem('hrdesk.view')}catch(e){}
 const m=location.hash.match(/k=([A-Za-z0-9_\-]+)/);if(m){code=m[1];try{localStorage.setItem('hrdesk.view',code)}catch(e){}}
 const acctNum=s=>{const a=(s&&s.account)||{};if(a.number)return a.number;const m=(Array.isArray(s&&s.log)?s.log.join('\n'):String((s&&s.log)||'')).match(/orders go to ProjectX account (\S+?);/);try{if(m){localStorage.setItem('hrdesk.acct',m[1]);return m[1]}return localStorage.getItem('hrdesk.acct')}catch(e){return m?m[1]:null}};
@@ -108,7 +118,18 @@ function parse(th){const dec=[],orders=[],by={};let pend=null,info=null;
       if(pend){dec.push({...pend,take:false});pend=null}}}
   return{dec,orders,info}}
 function meter(l,u,mx,txt){const f=Math.max(0,Math.min(1,mx?u/mx:0)),k=f>.66?'bad':f>.33?'warn':'';return`<div class="meter"><div class="lab"><span>${l}</span><span>${txt}</span></div><div class="track"><div class="fill ${k}" style="width:${(f*100).toFixed(1)}%"></div></div></div>`}
+function feeds(){const now=Date.now(),today=tday(now),seen=new Map();
+  for(const f of all){const s=f.status||{},ac=s.account||{},at=s.pushed_at||f.created_at,n=ac.number||acctNum(s)||f.account,age=(now-new Date(at))/1000;
+    const o={id:f.account,label:s.label||f.account,num:n,day:ac.day_pnl,bal:ac.balance,age,at,today:tday(Date.parse(at))===today,stopped:!!s.sender_stopped||age>600,halted:!!s.halted,f};
+    const k=String(n);if(!seen.has(k)||seen.get(k).age>age)seen.set(k,o)}
+  return[...seen.values()].sort((a,b)=>String(a.label).localeCompare(String(b.label)))}
+function stmt(F){const cur=F.filter(x=>x.today),tot=cur.reduce((a,x)=>a+(+x.day||0),0),bals=cur.filter(x=>x.bal!=null),tb=bals.reduce((a,x)=>a+(+x.bal),0),live=cur.filter(x=>!x.stopped).length;
+  return`<section class="stmt"><div class="hd"><span>Live P&amp;L · all accounts</span><span>today</span></div><div class="v ${cls(tot)}">${cur.length?usd(tot):'—'}</div>
+  <div class="sub">${bals.length?'Combined balance '+bal(tb)+' · ':''}${live} of ${F.length} feed${F.length===1?'':'s'} live</div>
+  ${F.length>1?`<div class="accts">${F.map(x=>`<button data-id="${esc(x.id)}" class="${last&&last.account===x.id?'on':''}"><small>${esc(x.label)}</small><b class="${x.today?cls(x.day):'mute'}">${x.today?usd(x.day):'—'}</b><i>${x.today?bal(x.bal)+' · ':''}${x.halted?'halted':x.stopped?'off since '+esc(hm(x.at)):'live'}</i></button>`).join('')}</div>`:''}</section>`}
 function render(){
+  const F=feeds();if(F.length){const c=F.find(x=>x.id===pick)||F.reduce((a,b)=>a.age<=b.age?a:b);last=c.f}
+  const top=F.length?stmt(F):'';
   if(!last){chip('','NO DATA');$('#app').innerHTML='<div class="p"><p class="now">No status yet. Start the bot from the HR Trading Desk app on your Mac.</p></div>';return}
   const s=last.status||{},ac=s.account||{},hb=s.heartbeat||{},P=parse(s.thoughts||[]),now=Date.now(),today=tday(now);
   if(!ac.number)ac.number=acctNum(s);
@@ -129,7 +150,7 @@ function render(){
   const lv={take:'take',exit:'win',guard:'stop',skip:'skip',setup:'skip',critical:'loss',warning:'stop'};
   const isEval=!!ac.number&&!/PRAC/i.test(ac.number);
   $('#sub').textContent=(isEval?'eval':'practice')+' · updated '+hm(s.pushed_at||last.created_at)+' NY';
-  $('#app').innerHTML=`
+  $('#app').innerHTML=top+`
   <div class="p"><p class="now">${head}</p></div>
   <div class="acard"><div class="hd">${isEval?'Topstep '+esc(String(ac.name||'').replace('topstep_','').toUpperCase())+' evaluation':'Practice account'} · PNTM</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX ${esc(ac.number||'practice')} · ${isEval?'real orders':'practice orders'}</div>
     <div class="stats"><div><small>Today</small><b class="${cls(ac.day_pnl)}">${usd(ac.day_pnl)}</b></div><div><small>Profit</small><b class="${cls(profit)}">${usd(profit)}</b></div>
@@ -146,12 +167,14 @@ function render(){
     ${P.info?meter("Today's objective",Math.max(ac.day_pnl||0,0),P.info.obj,`${usd(ac.day_pnl)} / ${bal(P.info.obj)}`):''}
     <p class="note">Limits include the safety buffer under Topstep's real limits.</p></div>
   <div class="p"><h2>Bot thoughts <span>newest first</span></h2><div class="console">${(s.thoughts||[]).slice().reverse().map(t=>`<p><span class="tm">${esc(hm(t.t))}</span> <span class="k ${lv[t.level]||''}">${esc(String(t.level||'').toUpperCase())}</span> ${esc(t.text)}</p>`).join('')||'<p class="tm">No thoughts yet.</p>'}</div></div>
-  <p class="note" style="text-align:center">View only. Start and Halt are in the HR Trading Desk app on your Mac.</p>`}
+  <p class="note" style="text-align:center">View only. Start and Halt are in the HR Trading Desk app on your Mac.</p>`;
+  document.querySelectorAll('.accts button').forEach(b=>b.onclick=()=>{pick=b.dataset.id;try{localStorage.setItem('hrdesk.pick',pick)}catch(e){}render()})}
 async function load(){
   if(!code){gate();return}
-  try{const r=await fetch(SUPA+'/rest/v1/rpc/hrdesk_read',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code}),cache:'no-store'});
+  const rpc=n=>fetch(SUPA+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code}),cache:'no-store'});
+  try{let r=await rpc('hrdesk_read_all'),one=false;if(r.status===404){r=await rpc('hrdesk_read');one=true}
     if(r.status===401||r.status===403){try{localStorage.removeItem('hrdesk.view')}catch(e){}code=null;gate('That code was not accepted.');return}
-    if(!r.ok)throw new Error('HTTP '+r.status);last=await r.json();err=null;render()}
+    if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();all=one?(j?[{account:'practice',...j}]:[]):(Array.isArray(j)?j:[]);if(!all.length)last=null;err=null;render()}
   catch(e){err=e;chip('warn','NO SIGNAL');if(!last)$('#app').innerHTML=`<div class="p"><p class="now">Can't reach the live feed right now (${esc(e.message)}). It retries every 20 seconds.</p></div>`}}
 load();setInterval(()=>{if(code)load()},EVERY);setInterval(()=>{if(last)render()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)load()});
