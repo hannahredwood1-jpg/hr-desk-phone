@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HR Desk">
+<meta name="theme-color" content="#07080a">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>HR Trading Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* HR Trading Desk, iPhone viewer: display only. Colours = the desk's (D28). */
+:root{--bg:#07080a;--panel:#0c0e11;--panel2:#11141a;--line:#1b1f26;--ink:#eef0f3;--ink2:#b9bec6;--ink3:#8b929c;--acc:#ff6b1a;--acc2:#ffa149;--good:#2fd36b;--bad:#f2475f;--warn:#fbb315;--glow:rgb(255 107 26/.45);--accbg:rgb(255 107 26/.08);--edge:rgb(255 107 26/.32);--mono:"IBM Plex Mono",ui-monospace,monospace;font-family:"Space Grotesk",-apple-system,system-ui,sans-serif;font-size:15px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.4;min-height:100vh;
+  background:radial-gradient(600px 300px at 90% -100px,rgb(255 107 26/.18),transparent 70%),radial-gradient(circle at 1px 1px,#1a1e25 1px,transparent 1.4px) 0 0/22px 22px,var(--bg);background-attachment:fixed;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;margin-top:calc(-1 * env(safe-area-inset-top))}
+.bar{display:flex;align-items:center;gap:10px}
+.bar img{width:38px;height:38px;border-radius:9px}
+.bar b{font-size:16px}.bar b i{font-style:normal;color:var(--acc)}
+.bar small{display:block;color:var(--ink3);font:500 11px var(--mono)}
+.chip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:600 11px var(--mono);letter-spacing:.1em;color:var(--ink2);background:var(--panel);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:#5a616b}
+.chip.good i{background:var(--good);box-shadow:0 0 8px var(--good);animation:pulse 1.6s infinite}.chip.bad i{background:var(--bad)}.chip.warn i{background:var(--warn)}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+.scan{height:1px;margin:10px -14px -10px;background:linear-gradient(90deg,transparent,var(--acc),transparent) no-repeat;background-size:35% 100%;animation:scan 6s linear infinite}
+@keyframes scan{from{background-position:-50% 0}to{background-position:150% 0}}
+main{padding:12px;display:grid;gap:12px}
+.p{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 70%,var(--panel)),var(--panel) 120px);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.p::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.6}
+.p h2{font-size:13.5px;margin:0 0 8px;display:flex;align-items:center;gap:8px;letter-spacing:.02em}
+.p h2 span{margin-left:auto;font:400 11px var(--mono);color:var(--ink3)}
+.now{font-size:15.5px;margin:0}.now b{color:var(--acc)}
+.acard{border:1px solid var(--edge);border-radius:12px;padding:14px;background:radial-gradient(400px 160px at 0 0,var(--accbg),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel));position:relative;overflow:hidden}
+.acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--acc),var(--acc2));box-shadow:0 0 16px var(--glow)}
+.acard .hd{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.acard .big{font:600 34px var(--mono);margin:6px 0 2px;text-shadow:0 0 30px var(--glow)}
+.acard .sub{color:var(--ink3);font-size:12.5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stats small,.kv small{display:block;font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3);text-transform:uppercase}
+.stats b{font:600 17px var(--mono)}
+.prog{margin-top:12px}.prog .lab{display:flex;justify-content:space-between;font:500 10.5px var(--mono);color:var(--ink3);text-transform:uppercase;margin-bottom:5px}
+.prog .tr{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.kv div{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:8px;padding:7px 9px}.kv b{font:600 14px var(--mono)}
+.meter{margin:8px 0 12px}.meter .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);margin-bottom:4px;gap:8px}
+.meter .track{height:9px;border-radius:5px;background:var(--panel2);overflow:hidden}.meter .fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.meter .fill.warn{background:var(--warn)}.meter .fill.bad{background:var(--bad)}
+.ord{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:8px;background:var(--panel2)}
+.ord .r1{display:flex;justify-content:space-between;align-items:center;font:600 13px var(--mono)}
+.ord .r2{color:var(--ink3);font:500 12px var(--mono);margin-top:3px}
+.ost{font:600 10px var(--mono);letter-spacing:.08em;padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.ost.w{color:var(--acc);border-color:var(--edge);background:var(--accbg)}.ost.f{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}.ost.x{color:var(--ink3)}
+.console{background:#050506;border:1px solid var(--line);border-radius:8px;max-height:420px;overflow:auto;font:11.5px/1.55 var(--mono);padding:8px 10px;color:#d9dce1;-webkit-overflow-scrolling:touch}
+.console p{margin:0 0 3px}.tm{color:#5a616b}.k{font-weight:700;letter-spacing:.05em}
+.k.take{color:#ff6b1a}.k.win{color:#2fd36b}.k.loss{color:#f2475f}.k.stop{color:#fbb315}.k.skip{color:#8b929c}
+.pos{color:var(--good)}.neg{color:var(--bad)}.mute{color:var(--ink3)}
+.note{color:var(--ink3);font-size:12px;margin:8px 0 0}
+.gate{display:grid;gap:10px;place-items:center;text-align:center;padding:40px 18px}
+.gate img{width:96px;height:96px;border-radius:22px;box-shadow:0 20px 50px -20px var(--glow)}
+.gate input{font:600 16px var(--mono);background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px;width:100%;max-width:340px;text-align:center}
+.gate button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0a0a;width:100%;max-width:340px}
+</style>
+</head>
+<body>
+<div class="top"><div class="bar"><img src="icon-180.png" alt=""><div><b>HR <i>/</i> Trading Desk</b><small id="sub">live · view only</small></div><span class="chip" id="chip"><i></i><span id="chipT">…</span></span></div><div class="scan"></div></div>
+<main id="app"></main>
+<script>
+(()=>{
+const SUPA='https://geezsnswiltomzlxhias.supabase.co', KEY='sb_publishable_1al19JKYr00mZtEyNZzsnQ_PMaj2mwH', EVERY=20000;
+const INST={'F+':'NQ',FLIPx:'NQ',FLIPs:'NQ',EA:'NQ',ECHOve:'NQ',M3:'NQ',FLIP_ES:'ES',FLIP_GC:'GC'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+const bal=v=>v==null||isNaN(v)?'—':'$'+Math.round(v).toLocaleString('en-US');
+const num=v=>v==null||v===''||isNaN(v)?'—':(+v).toLocaleString('en-US',{maximumFractionDigits:2});
+const cls=v=>v>0?'pos':v<0?'neg':'';
+const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false});
+const hm=t=>{try{return NYF.format(new Date(t))}catch(e){return ''}};
+const NYD=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+const tday=t=>NYD.format(new Date(t+6*3600e3));
+let code=null,last=null,err=null;
+try{code=localStorage.getItem('hrdesk.view')}catch(e){}
+const m=location.hash.match(/k=([A-Za-z0-9_\-]+)/);if(m){code=m[1];try{localStorage.setItem('hrdesk.view',code)}catch(e){}}
+function chip(k,t){$('#chip').className='chip '+k;$('#chipT').textContent=t}
+function gate(msg){chip('','LOCKED');$('#app').innerHTML=`<div class="gate"><img src="icon-180.png" alt=""><b style="font-size:18px">Enter your viewer code</b><span class="mute">Scan the QR code from your Mac, or type the code shown there.</span>${msg?`<span class="neg">${esc(msg)}</span>`:''}<input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="viewer code"><button id="go">Open the desk</button></div>`;
+  $('#go').onclick=()=>{code=$('#c').value.trim();try{localStorage.setItem('hrdesk.view',code)}catch(e){}load()}}
+function parse(th){const dec=[],orders=[],by={};let pend=null,info=null;
+  for(const x of th){const t=Date.parse(x.t),tx=String(x.text||''),lv=x.level;
+    if(lv==='setup'){const q=tx.match(/^(\S+)\s+(\S+)\s+(long|short)\b/);pend=q?{t,eng:q[1],grade:q[2],dir:q[3]==='long'?1:-1,inst:INST[q[1]]||'NQ'}:null;continue}
+    if(lv==='info'){const n=tx.match(/still needed \$([\d,]+), today's objective \$([\d,]+)/);if(n)info={need:+n[1].replace(/,/g,''),obj:+n[2].replace(/,/g,'')};continue}
+    if(lv==='take'){const q=tx.match(/^ORDER (\S+): (buy|sell) (.+?) (limit|market|stop)\b.*?@ ([\d.]+) stop ([\d.]+) target ([\d.]+), risk \$(\d+)/);
+      if(q){const o={id:q[1],t,side:q[2],size:q[3],kind:q[4],entry:+q[5],stop:+q[6],target:+q[7],risk:+q[8],eng:pend?pend.eng:'',status:'working'};orders.push(o);by[o.id]=o}
+      if(/^FILLED/.test(tx)){const w=[...orders].reverse().find(o=>o.status==='working');if(w)w.status='filled'}
+      if(pend){dec.push({...pend,take:true});pend=null}continue}
+    if(lv==='exit'){const c=tx.match(/^CLOSED (\S+) \S+ via (\S+): ([+\-]?[\d.]+) USD/);if(c&&by[c[1]]){by[c[1]].status='closed';by[c[1]].pnl=+c[3]}continue}
+    if(lv==='skip'||lv==='guard'){const ex=tx.match(/^(T\d+): limit entry expired/);if(ex){if(by[ex[1]])by[ex[1]].status='expired';continue}
+      const cn=tx.match(/^cancelled pending entry (\S+):/);if(cn){if(by[cn[1]])by[cn[1]].status='cancelled';continue}
+      if(pend){dec.push({...pend,take:false});pend=null}}}
+  return{dec,orders,info}}
+function meter(l,u,mx,txt){const f=Math.max(0,Math.min(1,mx?u/mx:0)),k=f>.66?'bad':f>.33?'warn':'';return`<div class="meter"><div class="lab"><span>${l}</span><span>${txt}</span></div><div class="track"><div class="fill ${k}" style="width:${(f*100).toFixed(1)}%"></div></div></div>`}
+function render(){
+  if(!last){chip('','NO DATA');$('#app').innerHTML='<div class="p"><p class="now">No status yet. Start the bot from the HR Trading Desk app on your Mac.</p></div>';return}
+  const s=last.status||{},ac=s.account||{},hb=s.heartbeat||{},P=parse(s.thoughts||[]),now=Date.now(),today=tday(now);
+  const dec=P.dec.filter(d=>tday(d.t)===today),ords=P.orders.filter(o=>tday(o.t)===today),open=s.open_positions||[],T=s.trades||[];
+  const work=[...ords].reverse().find(o=>o.status==='working');
+  const age=(now-new Date(s.pushed_at||last.created_at))/1000,bars=hb.last_bar?(now-new Date(hb.last_bar))/1000:Infinity;
+  if(age>600)chip('bad','OFFLINE');else if(age>90)chip('warn','DELAYED');else if(s.halted)chip('bad','HALTED');else if(bars>300)chip('warn','NO FEED');else chip('good','LIVE');
+  const rk=new Map();open.forEach(p=>rk.set((p.strategy||'')+'|'+p.entry_price,+p.risk_usd||0));const oR=[...rk.values()].reduce((a,b)=>a+b,0);
+  const dll=ac.dll_threshold!=null?-ac.dll_threshold:null,roomD=dll!=null&&ac.day_pnl!=null?dll+ac.day_pnl-oR:null;
+  const mT=ac.start_balance!=null&&ac.mll_floor!=null?ac.start_balance-ac.mll_floor:null,roomM=ac.balance!=null&&ac.mll_floor!=null?ac.balance-ac.mll_floor:null;
+  const profit=ac.balance!=null?ac.balance-ac.start_balance:null,target=P.info&&profit!=null?profit+P.info.need:null,pct=target?Math.max(0,Math.min(1,profit/target)):0;
+  const head=age>600?`<b>Not hearing from the bot</b> since ${esc(hm(s.pushed_at||last.created_at))} NY. The bot or its sender on your Mac is stopped, or the Mac is asleep.`
+    :s.halted?'<b>Halted.</b> New orders are stopped and positions flattened.'
+    :open.length?`<b>In a trade.</b> ${open.map(p=>`${esc(p.side)} ${num(p.qty)} ${esc(p.symbol)} @ ${num(p.entry_price)}`).join(' + ')} · stop ${num(open[0].stop_price)}.`
+    :work?`<b>Order working.</b> ${esc(work.side)} ${esc(work.size)} @ ${num(work.entry)}, stop ${num(work.stop)}, target ${num(work.target)} (${esc(work.eng)}).`
+    :'<b>Flat and watching.</b> Checking NQ, ES and gold every minute.';
+  const OS={working:['w','WORKING'],filled:['f','FILLED'],closed:['f','CLOSED'],expired:['x','EXPIRED'],cancelled:['x','CANCELLED']};
+  const lv={take:'take',exit:'win',guard:'stop',skip:'skip',setup:'skip',critical:'loss',warning:'stop'};
+  $('#sub').textContent='practice · updated '+hm(s.pushed_at||last.created_at)+' NY';
+  $('#app').innerHTML=`
+  <div class="p"><p class="now">${head}</p></div>
+  <div class="acard"><div class="hd">Practice account · PNTM</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX practice · ${esc(ac.mode||'paper')} orders</div>
+    <div class="stats"><div><small>Today</small><b class="${cls(ac.day_pnl)}">${usd(ac.day_pnl)}</b></div><div><small>Profit</small><b class="${cls(profit)}">${usd(profit)}</b></div>
+    <div><small>Room to daily stop</small><b>${bal(roomD)}</b></div><div><small>Room to max loss</small><b>${bal(roomM)}</b></div></div>
+    <div class="prog"><div class="lab"><span>Profit target</span><span>${target?usd(profit)+' / '+bal(target):'—'}</span></div><div class="tr"><i style="width:${(pct*100).toFixed(1)}%"></i></div></div></div>
+  <div class="kv"><div><small>Decisions</small><b>${dec.length}</b></div><div><small>Taken</small><b>${dec.filter(d=>d.take).length}</b></div><div><small>Last bar</small><b>${esc(hb.last_bar?hm(hb.last_bar):'—')}</b></div></div>
+  <div class="p"><h2>Positions and orders <span>tonight</span></h2>
+    ${open.length?open.map(p=>`<div class="ord"><div class="r1"><span>${esc(p.side)} ${num(Math.abs(p.qty))} ${esc(p.symbol)}</span><span class="${cls(p.open_pnl)}">${usd(p.open_pnl)}</span></div><div class="r2">entry ${num(p.entry_price)} · stop ${num(p.stop_price)} · ${esc(p.strategy)}</div></div>`).join(''):'<p class="note" style="margin:0">No open position.</p>'}
+    ${[...ords].reverse().slice(0,12).map(o=>{const [k,l]=OS[o.status]||['x',o.status];return`<div class="ord"><div class="r1"><span>${esc(o.id)} · ${esc(o.side)} ${esc(o.size)}</span><span class="ost ${k}">${l}</span></div><div class="r2">${esc(hm(o.t))} · ${esc(o.eng)} · @ ${num(o.entry)} · stop ${num(o.stop)} · target ${num(o.target)} · risk ${bal(o.risk)}${o.pnl!=null?` · <span class="${cls(o.pnl)}">${usd(o.pnl)}</span>`:''}</div></div>`}).join('')}
+    ${T.length?`<h2 style="margin-top:12px">Closed trades</h2>`+T.slice().reverse().map(t=>`<div class="ord"><div class="r1"><span>${esc(t.strategy)} ${esc(t.symbol)} ${esc(t.side)}</span><span class="${cls(t.pnl_usd)}">${usd(t.pnl_usd)}</span></div><div class="r2">${esc(hm(t.exit_time||t.entry_time))} · ${esc(t.exit_reason||'')}</div></div>`).join(''):''}</div>
+  <div class="p"><h2>Risk and limits</h2>
+    ${dll!=null?meter('Daily loss limit used',Math.max(-(ac.day_pnl||0),0)+oR,dll,`${bal(Math.max(-(ac.day_pnl||0),0)+oR)} / ${bal(dll)}`):''}
+    ${mT!=null?meter('Max loss limit used',Math.max(mT-roomM,0),mT,`${bal(Math.max(mT-roomM,0))} / ${bal(mT)}`):''}
+    ${P.info?meter("Today's objective",Math.max(ac.day_pnl||0,0),P.info.obj,`${usd(ac.day_pnl)} / ${bal(P.info.obj)}`):''}
+    <p class="note">Limits include the safety buffer under Topstep's real limits.</p></div>
+  <div class="p"><h2>Bot thoughts <span>newest first</span></h2><div class="console">${(s.thoughts||[]).slice().reverse().map(t=>`<p><span class="tm">${esc(hm(t.t))}</span> <span class="k ${lv[t.level]||''}">${esc(String(t.level||'').toUpperCase())}</span> ${esc(t.text)}</p>`).join('')||'<p class="tm">No thoughts yet.</p>'}</div></div>
+  <p class="note" style="text-align:center">View only. Start and Halt are in the HR Trading Desk app on your Mac.</p>`}
+async function load(){
+  if(!code){gate();return}
+  try{const r=await fetch(SUPA+'/rest/v1/rpc/hrdesk_read',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code}),cache:'no-store'});
+    if(r.status===401||r.status===403){try{localStorage.removeItem('hrdesk.view')}catch(e){}code=null;gate('That code was not accepted.');return}
+    if(!r.ok)throw new Error('HTTP '+r.status);last=await r.json();err=null;render()}
+  catch(e){err=e;chip('warn','NO SIGNAL');if(!last)$('#app').innerHTML=`<div class="p"><p class="now">Can't reach the live feed right now (${esc(e.message)}). It retries every 20 seconds.</p></div>`}}
+load();setInterval(()=>{if(code)load()},EVERY);setInterval(()=>{if(last)render()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)load()});
+})();
+</script>
+</body>
+</html>
