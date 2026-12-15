@@ -31,6 +31,14 @@ body{margin:0;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.4
 .chip i{width:8px;height:8px;border-radius:50%;background:#5a616b}
 .chip.good i{background:var(--good);box-shadow:0 0 8px var(--good);animation:pulse 1.6s infinite}.chip.bad i{background:var(--bad)}.chip.warn i{background:var(--warn)}
 @keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+.chip.pulse .beat{position:relative;width:8px;height:8px;border-radius:50%;background:var(--neutral,#5a616b);display:inline-block}
+.chip.pulse.good .beat{background:var(--good)}.chip.pulse.warn .beat{background:var(--warn)}.chip.pulse.bad .beat{background:var(--bad)}
+.chip.pulse .beat::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid currentColor;opacity:0}
+.chip.pulse.good .beat{color:var(--good)}.chip.pulse.warn .beat{color:var(--warn)}
+.chip.pulse .beat.hit{animation:beat .5s ease-out}.chip.pulse .beat.hit::after{animation:ring 1.1s ease-out}
+@keyframes beat{30%{transform:scale(1.6)}}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+@media (prefers-reduced-motion:reduce){.chip.pulse .beat.hit,.chip.pulse .beat.hit::after{animation:none}}
 .scan{height:1px;margin:10px -14px -10px;background:linear-gradient(90deg,transparent,var(--acc),transparent) no-repeat;background-size:35% 100%;animation:scan 6s linear infinite}
 @keyframes scan{from{background-position:-50% 0}to{background-position:150% 0}}
 main{padding:12px;display:grid;gap:12px}
@@ -80,7 +88,7 @@ main{padding:12px;display:grid;gap:12px}
 </style>
 </head>
 <body>
-<div class="top"><div class="bar"><img src="icon-180.png" alt=""><div><b>HR <i>/</i> Trading Desk</b><small id="sub">live · view only</small></div><span class="chip" id="chip"><i></i><span id="chipT">…</span></span></div><div class="scan"></div></div>
+<div class="top"><div class="bar"><img src="icon-180.png" alt=""><div><b>HR <i>/</i> Trading Desk</b><small id="sub">live · view only</small></div><span class="chip pulse" id="pulseChip" style="margin-left:auto" title="Seconds since the bot last checked in"><b class="beat" id="beat"></b><span id="pulseTxt">—</span></span><span class="chip" id="chip" style="margin-left:6px"><i></i><span id="chipT">…</span></span></div><div class="scan"></div></div>
 <main id="app"></main>
 <script>
 (()=>{
@@ -101,6 +109,14 @@ try{pick=localStorage.getItem('hrdesk.pick')}catch(e){}
 try{code=localStorage.getItem('hrdesk.view')}catch(e){}
 const m=location.hash.match(/k=([A-Za-z0-9_\-]+)/);if(m){code=m[1];try{localStorage.setItem('hrdesk.view',code)}catch(e){}}
 const acctNum=s=>{const a=(s&&s.account)||{};if(a.number)return a.number;const m=(Array.isArray(s&&s.log)?s.log.join('\n'):String((s&&s.log)||'')).match(/orders go to ProjectX account (\S+?);/);try{if(m){localStorage.setItem('hrdesk.acct',m[1]);return m[1]}return localStorage.getItem('hrdesk.acct')}catch(e){return m?m[1]:null}};
+// Pulse: seconds since the bot last checked in (its heartbeat), beating each time a new check-in arrives.
+let pulseSeen=null;
+function pulse(){const el=$('#pulseChip');if(!el)return;const hb=last&&last.status&&last.status.heartbeat,t=hb&&hb.time?Date.parse(hb.time):NaN;
+  if(!isFinite(t)){el.className='chip pulse';$('#pulseTxt').textContent='—';return}
+  const a=Math.max(0,Math.round((Date.now()-t)/1000));el.className='chip pulse '+(a<=90?'good':a<=300?'warn':'bad');
+  $('#pulseTxt').textContent=a<120?a+'s':Math.round(a/60)+'m';
+  if(hb.time!==pulseSeen){pulseSeen=hb.time;const b=$('#beat');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}}
+setInterval(pulse,1000);
 function chip(k,t){$('#chip').className='chip '+k;$('#chipT').textContent=t}
 function gate(msg){chip('','LOCKED');$('#app').innerHTML=`<div class="gate"><img src="icon-180.png" alt=""><b style="font-size:18px">Enter your viewer code</b><span class="mute">Scan the QR code from your Mac, or type the code shown there.</span>${msg?`<span class="neg">${esc(msg)}</span>`:''}<input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="viewer code"><button id="go">Open the desk</button></div>`;
   $('#go').onclick=()=>{code=$('#c').value.trim();try{localStorage.setItem('hrdesk.view',code)}catch(e){}load()}}
