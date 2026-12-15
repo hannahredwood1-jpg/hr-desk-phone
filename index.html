@@ -136,7 +136,7 @@ function parse(th){const dec=[],orders=[],by={};let pend=null,info=null;
 function meter(l,u,mx,txt){const f=Math.max(0,Math.min(1,mx?u/mx:0)),k=f>.66?'bad':f>.33?'warn':'';return`<div class="meter"><div class="lab"><span>${l}</span><span>${txt}</span></div><div class="track"><div class="fill ${k}" style="width:${(f*100).toFixed(1)}%"></div></div></div>`}
 function feeds(){const now=Date.now(),today=tday(now),seen=new Map();
   for(const f of all){const s=f.status||{},ac=s.account||{},at=s.pushed_at||f.created_at,n=ac.number||acctNum(s)||f.account,age=(now-new Date(at))/1000;
-    const o={id:f.account,label:s.label||f.account,num:n,day:ac.day_pnl,bal:ac.balance,age,at,today:tday(Date.parse(at))===today,stopped:!!s.sender_stopped||age>600,halted:!!s.halted,f};
+    const o={id:f.account,label:s.label||f.account,num:n,day:(+ac.day_pnl||0)+(s.open_positions||[]).reduce((a,p)=>a+(+p.open_pnl||0),0),bal:ac.balance,age,at,today:tday(Date.parse(at))===today,stopped:!!s.sender_stopped||age>600,halted:!!s.halted,f};
     const k=String(n);if(!seen.has(k)||seen.get(k).age>age)seen.set(k,o)}
   return[...seen.values()].sort((a,b)=>String(a.label).localeCompare(String(b.label)))}
 function stmt(F){const cur=F.filter(x=>x.today),tot=cur.reduce((a,x)=>a+(+x.day||0),0),bals=cur.filter(x=>x.bal!=null),tb=bals.reduce((a,x)=>a+(+x.bal),0),live=cur.filter(x=>!x.stopped).length;
