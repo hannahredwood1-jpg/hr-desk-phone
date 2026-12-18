@@ -85,6 +85,8 @@ main{padding:12px;display:grid;gap:12px}
 .gate img{width:96px;height:96px;border-radius:22px;box-shadow:0 20px 50px -20px var(--glow)}
 .gate input{font:600 16px var(--mono);background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px;width:100%;max-width:340px;text-align:center}
 .gate button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0a0a;width:100%;max-width:340px}
+.plan{margin-top:4px}.pl-bar{position:relative;height:12px;border-radius:7px;background:var(--panel2,#11141a);overflow:hidden}.pl-bar i{position:absolute;top:0;bottom:0;background:var(--good,#2fd36b)}.pl-bar i.neg{background:var(--bad,#f2475f)}.pl-bar b{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--ink3,#8b929c)}
+.pl-lab{display:flex;justify-content:space-between;font:500 11px var(--mono,ui-monospace,monospace);color:var(--ink3,#8b929c);margin-top:4px}.pl-lab span:nth-child(2){color:var(--ink,#eef0f3);font-weight:600}
 </style>
 </head>
 <body>
@@ -94,6 +96,8 @@ main{padding:12px;display:grid;gap:12px}
 (()=>{
 const SUPA='https://geezsnswiltomzlxhias.supabase.co', KEY='sb_publishable_1al19JKYr00mZtEyNZzsnQ_PMaj2mwH', EVERY=20000;
 const INST={};  // PNTM models are all NQ (unknown engine -> NQ)
+const MN={ECLIPSE:'Eclipse',STRIKE:'Strike',ECHO_CONT:'Strike',ANCHOR:'Anchor',ECHO:'Anchor'};   // PNTM Eclipse's models (18 Dec)
+const mname=e=>MN[String(e||'').toUpperCase()]||e||'';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usd=v=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
@@ -133,8 +137,8 @@ function parse(th){const dec=[],orders=[],by={},parked=new Map();let pend=null,i
     om=tx.match(/^(\S+) limit ([\d.]+) unparked/);if(om){parked.delete(om[1]+'|'+om[2]);continue}
     if(lv==='setup'){const q=tx.match(/^(\S+)\s+(\S+)\s+(long|short)\b/);pend=q?{t,eng:q[1],grade:q[2],dir:q[3]==='long'?1:-1,inst:INST[q[1]]||'NQ'}:null;continue}
     if(lv==='info'){const n=tx.match(/still needed \$([\d,]+), today's objective \$([\d,]+)/);if(n)info={need:+n[1].replace(/,/g,''),obj:+n[2].replace(/,/g,'')};continue}
-    if(lv==='take'){const q=tx.match(/^ORDER (\S+): (buy|sell) (.+?) (limit|market|stop)\b.*?@ ([\d.]+) stop ([\d.]+) target ([\d.]+), risk \$(\d+)/);
-      if(q){const o={id:q[1],t,side:q[2],size:q[3],kind:q[4],entry:+q[5],stop:+q[6],target:+q[7],risk:+q[8],eng:pend?pend.eng:'',status:'working'};orders.push(o);by[o.id]=o;if(o.eng)parked.delete(o.eng+'|'+o.entry.toFixed(2))}
+    if(lv==='take'){const q=tx.match(/^ORDER (\S+): (buy|sell) (.+?) (limit|market|stop)\b.*?@ ([\d.]+) stop ([\d.]+)(?: target ([\d.]+))?(?:, no target)?, risk \$(\d+)/);
+      if(q){const o={id:q[1],t,side:q[2],size:q[3],kind:q[4],entry:+q[5],stop:+q[6],target:q[7]!=null?+q[7]:null,risk:+q[8],eng:pend?pend.eng:'',status:'working'};orders.push(o);by[o.id]=o;if(o.eng)parked.delete(o.eng+'|'+o.entry.toFixed(2))}
       if(/^FILLED/.test(tx)){const w=[...orders].reverse().find(o=>o.status==='working');if(w)w.status='filled'}
       if(pend){dec.push({...pend,take:true});pend=null}continue}
     if(lv==='exit'){const c=tx.match(/^CLOSED (\S+) \S+ via (\S+): ([+\-]?[\d.]+) USD/);if(c&&by[c[1]]){by[c[1]].status='closed';by[c[1]].pnl=+c[3]}continue}
@@ -151,6 +155,12 @@ function stmt(F){const cur=F.filter(x=>x.today),tot=cur.reduce((a,x)=>a+(+x.day|
   return`<section class="stmt"><div class="hd"><span>Live P&amp;L · all accounts</span><span>today</span></div><div class="v ${cls(tot)}">${cur.length?usd(tot):'—'}</div>
   <div class="sub">${bals.length?'Combined balance '+bal(tb)+' · ':''}${live} of ${F.length} feed${F.length===1?'':'s'} live</div>
   ${F.length>1?`<div class="accts">${F.map(x=>`<button data-id="${esc(x.id)}" class="${last&&last.account===x.id?'on':''}"><small>${esc(x.label)}</small><b class="${x.today?cls(x.day):'mute'}">${x.today?usd(x.day):'—'}</b><i>${x.today?bal(x.bal)+' · ':''}${x.halted?'halted':x.stopped?'off since '+esc(hm(x.at)):'live'}</i></button>`).join('')}</div>`:''}</section>`}
+function planCard(pl){if(!pl||pl.goal==null)return'';const r=pl.result,g=+pl.goal,L=+pl.max_loss,f=r==null?0:r>=0?Math.min(1,r/g):Math.max(-1,r/L);
+  const out={goal:['good','GOAL REACHED'],loss:['bad','LOSS LIMIT HIT']}[pl.outcome];
+  return`<div class="p"><h2>Today's plan <span>${pl.confirmed?'confirmed'+(pl.confirmed_at?' '+esc(pl.confirmed_at):''):'not confirmed'}</span></h2>
+    <div class="plan"><div class="pl-bar"><i class="${f<0?'neg':''}" style="${f<0?'right':'left'}:50%;width:${(Math.abs(f)*50).toFixed(1)}%"></i><b></b></div>
+    <div class="pl-lab"><span>−${bal(L)}</span><span>${r==null?'—':usd(r)}</span><span>${bal(g)}</span></div></div>
+    ${out?`<p class="now" style="margin-top:6px"><b class="${out[0]==='good'?'pos':'neg'}">${out[1]}</b>${pl.outcome_at?' at '+esc(pl.outcome_at):''}</p>`:pl.loss_room!=null?`<p class="note">Loss room left ${bal(pl.loss_room)}${pl.next_risk!=null?' · next trade risk '+bal(pl.next_risk):''}</p>`:''}</div>`}
 function render(){
   const F=feeds();if(F.length){const c=F.find(x=>x.id===pick)||F.reduce((a,b)=>a.age<=b.age?a:b);last=c.f}
   const top=F.length?stmt(F):'';
@@ -168,24 +178,25 @@ function render(){
   const head=age>600?`<b>Not hearing from the bot</b> since ${esc(hm(s.pushed_at||last.created_at))} NY. The bot or its sender on your Mac is stopped, or the Mac is asleep.`
     :s.halted?'<b>Halted.</b> New orders are stopped and positions flattened.'
     :open.length?`<b>In a trade.</b> ${open.map(p=>`${esc(p.side)} ${num(p.qty)} ${esc(p.symbol)} @ ${num(p.entry_price)}`).join(' + ')} · stop ${num(open[0].stop_price)}.`
-    :work?`<b>Order working.</b> ${esc(work.side)} ${esc(work.size)} @ ${num(work.entry)}, stop ${num(work.stop)}, target ${num(work.target)} (${esc(work.eng)}).`
+    :work?`<b>Order working.</b> ${esc(work.side)} ${esc(work.size)} @ ${num(work.entry)}, stop ${num(work.stop)}, ${work.target!=null?'target '+num(work.target):'no target'} (${esc(mname(work.eng))}).`
     :hb.status==='paused'?'<b>Paused.</b> No new entries; open trades are still managed. Resume from the Console on the Mac.'
-    :'<b>Flat and watching NQ.</b>'+(()=>{const pk=P.parked.filter(x=>tday(x.t)===today);return pk.length?' Parked (not at the broker yet): '+esc(pk.map(x=>`${x.eng} ${x.dir} limit ${num(x.px)}`).join(', '))+'.':''})();
+    :'<b>Flat and watching NQ.</b>'+(()=>{const pk=P.parked.filter(x=>tday(x.t)===today);return pk.length?' Parked (not at the broker yet): '+esc(pk.map(x=>`${mname(x.eng)} ${x.dir} limit ${num(x.px)}`).join(', '))+'.':''})();
   const OS={working:['w','WORKING'],filled:['f','FILLED'],closed:['f','CLOSED'],expired:['x','EXPIRED'],cancelled:['x','CANCELLED'],parked:['x','PARKED'],replaced:['x','RE-PRICED']};
   const lv={take:'take',exit:'win',guard:'stop',skip:'skip',setup:'skip',critical:'loss',warning:'stop'};
   const isEval=!!ac.number&&!/PRAC/i.test(ac.number);
   $('#sub').textContent=(isEval?'eval':'practice')+' · updated '+hm(s.pushed_at||last.created_at)+' NY';
   $('#app').innerHTML=top+`
   <div class="p"><p class="now">${head}</p></div>
-  <div class="acard"><div class="hd">${isEval?'Topstep '+esc(String(ac.name||'').replace('topstep_','').toUpperCase())+' evaluation':'Practice account'} · PNTM</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX ${esc(ac.number||'practice')} · ${isEval?'real orders':'practice orders'}</div>
+  <div class="acard"><div class="hd">${isEval?'Topstep '+esc(String(ac.name||'').replace('topstep_','').toUpperCase())+' evaluation':'Practice account'} · PNTM Eclipse</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX ${esc(ac.number||'practice')} · ${isEval?'real orders':'practice orders'}</div>
     <div class="stats"><div><small>Today</small><b class="${cls(ac.day_pnl)}">${usd(ac.day_pnl)}</b></div><div><small>Profit</small><b class="${cls(profit)}">${usd(profit)}</b></div>
     <div><small>Room to daily stop</small><b>${bal(roomD)}</b></div><div><small>Room to max loss</small><b>${bal(roomM)}</b></div></div>
     <div class="prog"><div class="lab"><span>Profit target</span><span>${target?usd(profit)+' / '+bal(target):'—'}</span></div><div class="tr"><i style="width:${(pct*100).toFixed(1)}%"></i></div></div></div>
+  ${planCard(s.daily_plan||(s.console&&s.console.daily_plan))}
   <div class="kv"><div><small>Decisions</small><b>${dec.length}</b></div><div><small>Taken</small><b>${dec.filter(d=>d.take).length}</b></div><div><small>Last bar</small><b>${esc(hb.last_bar?hm(hb.last_bar):'—')}</b></div></div>
   <div class="p"><h2>Positions and orders <span>tonight</span></h2>
     ${open.length?open.map(p=>`<div class="ord"><div class="r1"><span>${esc(p.side)} ${num(Math.abs(p.qty))} ${esc(p.symbol)}</span><span class="${cls(p.open_pnl)}">${usd(p.open_pnl)}</span></div><div class="r2">entry ${num(p.entry_price)} · stop ${num(p.stop_price)} · ${esc(p.strategy)}</div></div>`).join(''):'<p class="note" style="margin:0">No open position.</p>'}
-    ${[...ords].reverse().slice(0,12).map(o=>{const [k,l]=OS[o.status]||['x',o.status];return`<div class="ord"><div class="r1"><span>${esc(o.id)} · ${esc(o.side)} ${esc(o.size)}</span><span class="ost ${k}">${l}</span></div><div class="r2">${esc(hm(o.t))} · ${esc(o.eng)} · @ ${num(o.entry)} · stop ${num(o.stop)} · target ${num(o.target)} · risk ${bal(o.risk)}${o.pnl!=null?` · <span class="${cls(o.pnl)}">${usd(o.pnl)}</span>`:''}</div></div>`}).join('')}
-    ${T.length?`<h2 style="margin-top:12px">Closed trades</h2>`+T.slice().reverse().map(t=>`<div class="ord"><div class="r1"><span>${esc(t.strategy)} ${esc(t.symbol)} ${esc(t.side)}</span><span class="${cls(t.pnl_usd)}">${usd(t.pnl_usd)}</span></div><div class="r2">${esc(hm(t.exit_time||t.entry_time))} · ${esc(t.exit_reason||'')}</div></div>`).join(''):''}</div>
+    ${[...ords].reverse().slice(0,12).map(o=>{const [k,l]=OS[o.status]||['x',o.status];return`<div class="ord"><div class="r1"><span>${esc(o.id)} · ${esc(o.side)} ${esc(o.size)}</span><span class="ost ${k}">${l}</span></div><div class="r2">${esc(hm(o.t))} · ${esc(mname(o.eng))} · @ ${num(o.entry)} · stop ${num(o.stop)} · ${o.target!=null?'target '+num(o.target):'no target'} · risk ${bal(o.risk)}${o.pnl!=null?` · <span class="${cls(o.pnl)}">${usd(o.pnl)}</span>`:''}</div></div>`}).join('')}
+    ${T.length?`<h2 style="margin-top:12px">Closed trades</h2>`+T.slice().reverse().map(t=>`<div class="ord"><div class="r1"><span>${esc(mname(t.strategy))} ${esc(t.symbol)} ${esc(t.side)}</span><span class="${cls(t.pnl_usd)}">${usd(t.pnl_usd)}</span></div><div class="r2">${esc(hm(t.exit_time||t.entry_time))} · ${esc(t.exit_reason||'')}</div></div>`).join(''):''}</div>
   <div class="p"><h2>Risk and limits</h2>
     ${dll!=null?meter('Daily loss limit used',Math.max(-(ac.day_pnl||0),0)+oR,dll,`${bal(Math.max(-(ac.day_pnl||0),0)+oR)} / ${bal(dll)}`):''}
     ${mT!=null?meter('Max loss limit used',Math.max(mT-roomM,0),mT,`${bal(Math.max(mT-roomM,0))} / ${bal(mT)}`):''}
