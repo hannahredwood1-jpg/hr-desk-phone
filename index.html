@@ -46,7 +46,7 @@ main{padding:12px;display:grid;gap:12px}
 .p::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.6}
 .p h2{font-size:13.5px;margin:0 0 8px;display:flex;align-items:center;gap:8px;letter-spacing:.02em}
 .p h2 span{margin-left:auto;font:400 11px var(--mono);color:var(--ink3)}
-.now{font-size:15.5px;margin:0}.now b{color:var(--acc)}
+.now{font-size:15.5px;margin:0}.now b{color:var(--acc)}.now b.pos{color:var(--good)}.now b.neg{color:var(--bad)}
 .acard{border:1px solid var(--edge);border-radius:12px;padding:14px;background:radial-gradient(400px 160px at 0 0,var(--accbg),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel));position:relative;overflow:hidden}
 .acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--acc),var(--acc2));box-shadow:0 0 16px var(--glow)}
 .acard .hd{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
@@ -87,11 +87,33 @@ main{padding:12px;display:grid;gap:12px}
 .gate button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0a0a;width:100%;max-width:340px}
 .plan{margin-top:4px}.pl-bar{position:relative;height:12px;border-radius:7px;background:var(--panel2,#11141a);overflow:hidden}.pl-bar i{position:absolute;top:0;bottom:0;background:var(--good,#2fd36b)}.pl-bar i.neg{background:var(--bad,#f2475f)}.pl-bar b{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--ink3,#8b929c)}
 .pl-lab{display:flex;justify-content:space-between;font:500 11px var(--mono,ui-monospace,monospace);color:var(--ink3,#8b929c);margin-top:4px}.pl-lab span:nth-child(2){color:var(--ink,#eef0f3);font-weight:600}
+/* app layout (user 18 Dec: variation B, tabs) */
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.tabbar[hidden]{display:none}.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(env(safe-area-inset-bottom) + 8px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10px var(--mono);letter-spacing:.07em;color:var(--ink3);padding:4px 0;position:relative}
+.tabbar button svg{width:23px;height:23px}.tabbar button.on{color:var(--acc)}.tabbar button.on::before{content:"";position:absolute;top:-9px;left:30%;right:30%;height:2px;background:var(--acc);box-shadow:0 0 10px var(--glow);border-radius:2px}
+.tabbar .dot{position:absolute;top:1px;right:calc(50% - 18px);width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--glow)}
+.segc{display:flex;border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--panel)}.segc button{all:unset;cursor:pointer;flex:1;min-width:max-content;text-align:center;padding:8px 10px;font:600 11px var(--mono);color:var(--ink3);white-space:nowrap}
+.segc button.on{background:var(--panel2);color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}.segc button small{display:block;font:500 10px var(--mono);margin-top:1px}
+.ecl{display:flex;gap:12px;align-items:center}.ecl svg{width:78px;height:78px;flex:none}.ecl .k2{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.ecl .tx{font-size:14px;margin-top:3px}.ecl .w{display:inline-block;margin-top:6px;font:700 11.5px var(--mono);letter-spacing:.08em;border-radius:7px;padding:4px 8px;background:var(--panel2);color:var(--ink2)}
+.ecl .w.g{background:rgb(47 211 107/.13);color:var(--good)}.ecl .w.r{background:rgb(242 71 95/.13);color:var(--bad)}.ecl .w.o{background:rgb(251 179 21/.13);color:var(--warn)}
+.ot .hd2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ot .big2{font:700 30px var(--mono);line-height:1.1}.ot .r{font:700 16px var(--mono)}
+.unit{display:grid;grid-template-columns:52px 1fr auto;gap:8px;font:500 12.5px var(--mono);padding:7px 0;border-top:1px solid var(--line)}.unit:first-child{border-top:0}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:10px 11px}.mini small{display:block;font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3);text-transform:uppercase}.mini b{font:600 18px var(--mono)}
+.lf{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.lf button{all:unset;cursor:pointer;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font:600 11px var(--mono);color:var(--ink3)}.lf button.on{border-color:var(--edge);color:var(--ink);background:var(--accbg)}
+.tabpane .console{max-height:none}
 </style>
 </head>
 <body>
 <div class="top"><div class="bar"><img src="icon-180.png" alt=""><div><b>HR <i>/</i> Trading Desk</b><small id="sub">live · view only</small></div><span class="chip pulse" id="pulseChip" style="margin-left:auto" title="Seconds since the bot last checked in"><b class="beat" id="beat"></b><span id="pulseTxt">—</span></span><span class="chip" id="chip" style="margin-left:6px"><i></i><span id="chipT">…</span></span></div><div class="scan"></div></div>
 <main id="app"></main>
+<nav class="tabbar" id="tabs" aria-label="Pages">
+  <button data-t="now" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>NOW</button>
+  <button data-t="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l5-5 4 3 7-8"/></svg>TRADES</button>
+  <button data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg>PLAN</button>
+  <button data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6h14M5 12h14M5 18h9"/></svg>LOG</button>
+</nav>
 <script>
 (()=>{
 const SUPA='https://geezsnswiltomzlxhias.supabase.co', KEY='sb_publishable_1al19JKYr00mZtEyNZzsnQ_PMaj2mwH', EVERY=20000;
@@ -108,7 +130,8 @@ const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-d
 const hm=t=>{try{return NYF.format(new Date(t))}catch(e){return ''}};
 const NYD=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
 const tday=t=>NYD.format(new Date(t+6*3600e3));
-let code=null,last=null,all=[],err=null,pick=null;
+let code=null,last=null,all=[],err=null,pick=null,tab='now',lf='all';
+try{tab=localStorage.getItem('hrdesk.tab')||'now'}catch(e){}
 try{pick=localStorage.getItem('hrdesk.pick')}catch(e){}
 try{code=localStorage.getItem('hrdesk.view')}catch(e){}
 const m=location.hash.match(/k=([A-Za-z0-9_\-]+)/);if(m){code=m[1];try{localStorage.setItem('hrdesk.view',code)}catch(e){}}
@@ -122,7 +145,7 @@ function pulse(){const el=$('#pulseChip');if(!el)return;const hb=last&&last.stat
   if(hb.time!==pulseSeen){pulseSeen=hb.time;const b=$('#beat');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}}
 setInterval(pulse,1000);
 function chip(k,t){$('#chip').className='chip '+k;$('#chipT').textContent=t}
-function gate(msg){chip('','LOCKED');$('#app').innerHTML=`<div class="gate"><img src="icon-180.png" alt=""><b style="font-size:18px">Enter your viewer code</b><span class="mute">Scan the QR code from your Mac, or type the code shown there.</span>${msg?`<span class="neg">${esc(msg)}</span>`:''}<input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="viewer code"><button id="go">Open the desk</button></div>`;
+function gate(msg){chip('','LOCKED');$('#tabs').hidden=true;$('#app').innerHTML=`<div class="gate"><img src="icon-180.png" alt=""><b style="font-size:18px">Enter your viewer code</b><span class="mute">Scan the QR code from your Mac, or type the code shown there.</span>${msg?`<span class="neg">${esc(msg)}</span>`:''}<input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="viewer code"><button id="go">Open the desk</button></div>`;
   $('#go').onclick=()=>{code=$('#c').value.trim();try{localStorage.setItem('hrdesk.view',code)}catch(e){}load()}}
 function parse(th){const dec=[],orders=[],by={},parked=new Map();let pend=null,info=null;
   const endOrd=(id,st)=>{const o=by[id];if(o&&o.status==='working')o.status=st};
@@ -154,7 +177,24 @@ function feeds(){const now=Date.now(),today=tday(now),seen=new Map();
 function stmt(F){const cur=F.filter(x=>x.today),tot=cur.reduce((a,x)=>a+(+x.day||0),0),bals=cur.filter(x=>x.bal!=null),tb=bals.reduce((a,x)=>a+(+x.bal),0),live=cur.filter(x=>!x.stopped).length;
   return`<section class="stmt"><div class="hd"><span>Live P&amp;L · all accounts</span><span>today</span></div><div class="v ${cls(tot)}">${cur.length?usd(tot):'—'}</div>
   <div class="sub">${bals.length?'Combined balance '+bal(tb)+' · ':''}${live} of ${F.length} feed${F.length===1?'':'s'} live</div>
-  ${F.length>1?`<div class="accts">${F.map(x=>`<button data-id="${esc(x.id)}" class="${last&&last.account===x.id?'on':''}"><small>${esc(x.label)}</small><b class="${x.today?cls(x.day):'mute'}">${x.today?usd(x.day):'—'}</b><i>${x.today?bal(x.bal)+' · ':''}${x.halted?'halted':x.stopped?'off since '+esc(hm(x.at)):'live'}</i></button>`).join('')}</div>`:''}</section>`}
+  </section>`}
+function acctSeg(F){return F.length>1?`<div class="segc accts">${F.map(x=>`<button data-id="${esc(x.id)}" class="${last&&last.account===x.id?'on':''}">${esc(x.label)}<small class="${x.today?cls(x.day):'mute'}">${x.today?usd(x.day):'—'}${x.halted?' · halted':x.stopped?' · off':''}</small></button>`).join('')}</div>`:''}
+/* Eclipse status (object or list of instances; the open session first) */
+const W={'would go long':['g','WOULD GO LONG'],'would go short':['r','WOULD GO SHORT'],'would exit':['o','WOULD EXIT'],'no change':['','NO CHANGE']};
+function eclCard(s){let X=s.eclipse||s.eclipses;if(!X)return'';const L=Array.isArray(X)?X:[X];X=L.find(x=>x.open)||L.find(x=>x.on!==false);if(!X)return'';
+  const per=(X.settings&&X.settings.check_every_min||30)*60,el=(Date.now()-Date.parse(s.pushed_at||0))/1000,left=X.seconds_to_check==null?null:Math.max(0,X.seconds_to_check-(isFinite(el)?el:0)),f=left==null?0:1-left/per,C=2*Math.PI*33;
+  const tr=String(X.trend||'OFF').toUpperCase(),col=tr==='UP'?'var(--good)':tr==='DOWN'?'var(--bad)':'var(--ink3)',w=W[X.would]||['',X.would==null?'NOT READY':String(X.would).toUpperCase()];
+  const mm=left==null?'—':Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');
+  return`<div class="p"><div class="ecl"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" fill="none" stroke="var(--panel2)" stroke-width="7"/><circle cx="40" cy="40" r="33" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)" style="filter:drop-shadow(0 0 4px var(--glow))"/><text x="40" y="39" text-anchor="middle" fill="${col}" font-family="IBM Plex Mono" font-weight="700" font-size="13">${tr==='UP'?'▲ UP':tr==='DOWN'?'▼ DN':'OFF'}</text><text x="40" y="53" text-anchor="middle" fill="var(--ink3)" font-family="IBM Plex Mono" font-size="9.5">${mm}</text></svg>
+    <div><div class="k2">Eclipse · ${esc(String(X.label||((X.market||'NQ')+' '+(X.session||''))).replace(/^eclipse\s*/i,''))}</div><div class="tx">${tr==='OFF'?'No trend signal.':'Trend '+(tr==='UP'?'up':'down')+(X.trend_since?' since <b>'+esc(X.trend_since)+'</b>':'')+'.'} Next check <b>${esc(X.next_check||'—')}</b>.</div>
+    <span class="w ${w[0]}">${X.trading===false?'GATE ONLY · ':''}${w[1]}</span></div></div></div>`}
+function tradeCard(s,open,work){const tot=open.reduce((a,p)=>a+(+p.open_pnl||0),0);
+  if(!open.length)return work?`<div class="p ot"><h2>Order working <span>${esc(hm(work.t))}</span></h2><p class="now" style="font-size:14px">${esc(work.side)} ${esc(work.size)} @ ${num(work.entry)} · stop ${num(work.stop)} · ${work.target!=null?'target '+num(work.target):'no target'} · ${esc(mname(work.eng))}</p></div>`:'';
+  const ecl=open.some(p=>/eclipse/i.test(p.strategy||'')),U=open.length;
+  return`<div class="acard ot"><div class="hd2"><div><div class="hd">Open trade · ${esc(open[0].side)} ${num(open.reduce((a,p)=>a+Math.abs(+p.qty||0),0))} ${esc(open[0].symbol)}</div><div class="big2 ${cls(tot)}">${usd(tot)}</div></div>${s.open_r!=null?`<div class="r ${cls(s.open_r)}">${(s.open_r>0?'+':'')+(+s.open_r).toFixed(1)}R</div>`:''}</div>
+    ${U>1||ecl?`<div class="hd" style="margin-top:10px">Units ${U}${ecl?' of 3':''}</div>`:''}
+    <div style="margin-top:4px">${open.map((p,i)=>`<div class="unit"><span class="mute">${U>1||ecl?'Unit '+(i+1):esc(mname(p.strategy))}</span><span>${num(Math.abs(p.qty))} @ ${num(p.entry_price)} · stop ${num(p.stop_price)}</span><span class="${cls(p.open_pnl)}">${usd(p.open_pnl)}</span></div>`).join('')}</div>
+    ${ecl?'<div class="sub" style="margin-top:6px">No target: leaves at a 30-minute check, its stop or the session close.</div>':''}</div>`}
 function planCard(pl){if(!pl||pl.goal==null)return'';const r=pl.result,g=+pl.goal,L=+pl.max_loss,f=r==null?0:r>=0?Math.min(1,r/g):Math.max(-1,r/L);
   const out={goal:['good','GOAL REACHED'],loss:['bad','LOSS LIMIT HIT']}[pl.outcome];
   return`<div class="p"><h2>Today's plan <span>${pl.confirmed?'confirmed'+(pl.confirmed_at?' '+esc(pl.confirmed_at):''):'not confirmed'}</span></h2>
@@ -177,7 +217,7 @@ function render(){
   const profit=ac.balance!=null?ac.balance-ac.start_balance:null,target=P.info&&profit!=null?profit+P.info.need:null,pct=target?Math.max(0,Math.min(1,profit/target)):0;
   const head=age>600?`<b>Not hearing from the bot</b> since ${esc(hm(s.pushed_at||last.created_at))} NY. The bot or its sender on your Mac is stopped, or the Mac is asleep.`
     :s.halted?'<b>Halted.</b> New orders are stopped and positions flattened.'
-    :open.length?`<b>In a trade.</b> ${open.map(p=>`${esc(p.side)} ${num(p.qty)} ${esc(p.symbol)} @ ${num(p.entry_price)}`).join(' + ')} · stop ${num(open[0].stop_price)}.`
+    :open.length?`<b>In a trade.</b> ${esc(open[0].side)} ${num(open.reduce((a,p)=>a+Math.abs(+p.qty||0),0))} ${esc(open[0].symbol)}${open.length>1?' · '+open.length+' units':''} · ${esc(mname(open[0].strategy))}.`
     :work?`<b>Order working.</b> ${esc(work.side)} ${esc(work.size)} @ ${num(work.entry)}, stop ${num(work.stop)}, ${work.target!=null?'target '+num(work.target):'no target'} (${esc(mname(work.eng))}).`
     :hb.status==='paused'?'<b>Paused.</b> No new entries; open trades are still managed. Resume from the Console on the Mac.'
     :'<b>Flat and watching NQ.</b>'+(()=>{const pk=P.parked.filter(x=>tday(x.t)===today);return pk.length?' Parked (not at the broker yet): '+esc(pk.map(x=>`${mname(x.eng)} ${x.dir} limit ${num(x.px)}`).join(', '))+'.':''})();
@@ -185,25 +225,33 @@ function render(){
   const lv={take:'take',exit:'win',guard:'stop',skip:'skip',setup:'skip',critical:'loss',warning:'stop'};
   const isEval=!!ac.number&&!/PRAC/i.test(ac.number);
   $('#sub').textContent=(isEval?'eval':'practice')+' · updated '+hm(s.pushed_at||last.created_at)+' NY';
-  $('#app').innerHTML=top+`
-  <div class="p"><p class="now">${head}</p></div>
-  <div class="acard"><div class="hd">${isEval?'Topstep '+esc(String(ac.name||'').replace('topstep_','').toUpperCase())+' evaluation':'Practice account'} · PNTM Eclipse</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX ${esc(ac.number||'practice')} · ${isEval?'real orders':'practice orders'}</div>
-    <div class="stats"><div><small>Today</small><b class="${cls(ac.day_pnl)}">${usd(ac.day_pnl)}</b></div><div><small>Profit</small><b class="${cls(profit)}">${usd(profit)}</b></div>
-    <div><small>Room to daily stop</small><b>${bal(roomD)}</b></div><div><small>Room to max loss</small><b>${bal(roomM)}</b></div></div>
+  const plan=s.daily_plan||(s.console&&s.console.daily_plan);
+  const goalB=plan&&plan.goal!=null?`${bal(plan.goal)}${plan.outcome==='goal'?' ✓':''}`:P.info?bal(P.info.obj):'—';
+  const panes={
+  now:`${acctSeg(F)}<div class="p"><p class="now">${head}</p></div>${eclCard(s)}${tradeCard(s,open,work)}
+    <div class="minis"><div class="mini"><small>Room to daily stop</small><b>${bal(roomD)}</b></div><div class="mini"><small>Room to max loss</small><b>${bal(roomM)}</b></div>
+    <div class="mini"><small>Today</small><b class="${cls(ac.day_pnl)}">${usd(ac.day_pnl)}</b></div><div class="mini"><small>Goal</small><b>${goalB}</b></div></div>
+    ${F.length>1?top:''}`,
+  trades:`${acctSeg(F)}<div class="kv" style="margin-top:0"><div><small>Decisions</small><b>${dec.length}</b></div><div><small>Taken</small><b>${dec.filter(d=>d.take).length}</b></div><div><small>Last bar</small><b>${esc(hb.last_bar?hm(hb.last_bar):'—')}</b></div></div>
+    <div class="p"><h2>Positions and orders <span>today</span></h2>
+    ${open.length?open.map(p=>`<div class="ord"><div class="r1"><span>${esc(p.side)} ${num(Math.abs(p.qty))} ${esc(p.symbol)}</span><span class="${cls(p.open_pnl)}">${usd(p.open_pnl)}</span></div><div class="r2">entry ${num(p.entry_price)} · stop ${num(p.stop_price)} · ${esc(mname(p.strategy))}</div></div>`).join(''):'<p class="note" style="margin:0">No open position.</p>'}
+    ${[...ords].reverse().slice(0,20).map(o=>{const [k,l]=OS[o.status]||['x',o.status];return`<div class="ord"><div class="r1"><span>${esc(o.id)} · ${esc(o.side)} ${esc(o.size)}</span><span class="ost ${k}">${l}</span></div><div class="r2">${esc(hm(o.t))} · ${esc(mname(o.eng))} · @ ${num(o.entry)} · stop ${num(o.stop)} · ${o.target!=null?'target '+num(o.target):'no target'} · risk ${bal(o.risk)}${o.pnl!=null?` · <span class="${cls(o.pnl)}">${usd(o.pnl)}</span>`:''}</div></div>`}).join('')}</div>
+    <div class="p"><h2>Closed trades <span>${T.length}</span></h2>${T.length?T.slice().reverse().map(t=>`<div class="ord"><div class="r1"><span>${esc(mname(t.strategy))} ${esc(t.symbol)} ${esc(t.side)}</span><span class="${cls(t.pnl_usd)}">${usd(t.pnl_usd)}</span></div><div class="r2">${esc(hm(t.exit_time||t.entry_time))} · ${esc(t.exit_reason||'')}</div></div>`).join(''):'<p class="note" style="margin:0">No closed trades yet.</p>'}</div>`,
+  plan:`${acctSeg(F)}<div class="acard"><div class="hd">${isEval?'Topstep '+esc(String(ac.name||'').replace('topstep_','').toUpperCase())+' evaluation':'Practice account'} · PNTM Eclipse</div><div class="big">${bal(ac.balance)}</div><div class="sub">TopstepX ${esc(ac.number||'practice')} · ${isEval?'real orders':'practice orders'}</div>
+    <div class="stats"><div><small>Today</small><b class="${cls(ac.day_pnl)}">${usd(ac.day_pnl)}</b></div><div><small>Profit</small><b class="${cls(profit)}">${usd(profit)}</b></div></div>
     <div class="prog"><div class="lab"><span>Profit target</span><span>${target?usd(profit)+' / '+bal(target):'—'}</span></div><div class="tr"><i style="width:${(pct*100).toFixed(1)}%"></i></div></div></div>
-  ${planCard(s.daily_plan||(s.console&&s.console.daily_plan))}
-  <div class="kv"><div><small>Decisions</small><b>${dec.length}</b></div><div><small>Taken</small><b>${dec.filter(d=>d.take).length}</b></div><div><small>Last bar</small><b>${esc(hb.last_bar?hm(hb.last_bar):'—')}</b></div></div>
-  <div class="p"><h2>Positions and orders <span>tonight</span></h2>
-    ${open.length?open.map(p=>`<div class="ord"><div class="r1"><span>${esc(p.side)} ${num(Math.abs(p.qty))} ${esc(p.symbol)}</span><span class="${cls(p.open_pnl)}">${usd(p.open_pnl)}</span></div><div class="r2">entry ${num(p.entry_price)} · stop ${num(p.stop_price)} · ${esc(p.strategy)}</div></div>`).join(''):'<p class="note" style="margin:0">No open position.</p>'}
-    ${[...ords].reverse().slice(0,12).map(o=>{const [k,l]=OS[o.status]||['x',o.status];return`<div class="ord"><div class="r1"><span>${esc(o.id)} · ${esc(o.side)} ${esc(o.size)}</span><span class="ost ${k}">${l}</span></div><div class="r2">${esc(hm(o.t))} · ${esc(mname(o.eng))} · @ ${num(o.entry)} · stop ${num(o.stop)} · ${o.target!=null?'target '+num(o.target):'no target'} · risk ${bal(o.risk)}${o.pnl!=null?` · <span class="${cls(o.pnl)}">${usd(o.pnl)}</span>`:''}</div></div>`}).join('')}
-    ${T.length?`<h2 style="margin-top:12px">Closed trades</h2>`+T.slice().reverse().map(t=>`<div class="ord"><div class="r1"><span>${esc(mname(t.strategy))} ${esc(t.symbol)} ${esc(t.side)}</span><span class="${cls(t.pnl_usd)}">${usd(t.pnl_usd)}</span></div><div class="r2">${esc(hm(t.exit_time||t.entry_time))} · ${esc(t.exit_reason||'')}</div></div>`).join(''):''}</div>
-  <div class="p"><h2>Risk and limits</h2>
+    ${planCard(plan)}
+    <div class="p"><h2>Risk and limits</h2>
     ${dll!=null?meter('Daily loss limit used',Math.max(-(ac.day_pnl||0),0)+oR,dll,`${bal(Math.max(-(ac.day_pnl||0),0)+oR)} / ${bal(dll)}`):''}
     ${mT!=null?meter('Max loss limit used',Math.max(mT-roomM,0),mT,`${bal(Math.max(mT-roomM,0))} / ${bal(mT)}`):''}
     ${P.info?meter("Today's objective",Math.max(ac.day_pnl||0,0),P.info.obj,`${usd(ac.day_pnl)} / ${bal(P.info.obj)}`):''}
-    <p class="note">Limits include the safety buffer under Topstep's real limits.</p></div>
-  <div class="p"><h2>Bot thoughts <span>newest first</span></h2><div class="console">${(s.thoughts||[]).slice().reverse().map(t=>`<p><span class="tm">${esc(hm(t.t))}</span> <span class="k ${lv[t.level]||''}">${esc(String(t.level||'').toUpperCase())}</span> ${esc(t.text)}</p>`).join('')||'<p class="tm">No thoughts yet.</p>'}</div></div>
-  <p class="note" style="text-align:center">View only. Start and Halt are in the HR Trading Desk app on your Mac.</p>`;
+    <p class="note">Limits include the safety buffer under Topstep's real limits.</p></div>`,
+  log:`<div class="lf">${[['all','All'],['take','Takes'],['skip','Skips'],['exit','Exits'],['warn','Warnings']].map(([k,l])=>`<button data-lf="${k}" class="${lf===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="p"><h2>Bot thoughts <span>newest first</span></h2><div class="console">${(s.thoughts||[]).slice().reverse().filter(t=>lf==='all'||(lf==='take'?t.level==='take':lf==='skip'?(t.level==='skip'||t.level==='guard'):lf==='exit'?t.level==='exit':/warn|critical/.test(t.level||''))).map(t=>`<p><span class="tm">${esc(hm(t.t))}</span> <span class="k ${lv[t.level]||''}">${esc(String(t.level||'').toUpperCase())}</span> ${esc(t.text)}</p>`).join('')||'<p class="tm">Nothing here yet.</p>'}</div></div>`};
+  $('#tabs').hidden=false;
+  $('#app').innerHTML=`<div class="tabpane">${panes[tab]||panes.now}</div><p class="note" style="text-align:center">View only. Start and Halt are in the HR Trading Desk app on your Mac.</p>`;
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);const d=b.querySelector('.dot');if(d)d.remove();if(b.dataset.t==='trades'&&open.length)b.insertAdjacentHTML('beforeend','<i class="dot"></i>')});
+  document.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{lf=b.dataset.lf;render()});
   document.querySelectorAll('.accts button').forEach(b=>b.onclick=()=>{pick=b.dataset.id;try{localStorage.setItem('hrdesk.pick',pick)}catch(e){}render()})}
 async function load(){
   if(!code){gate();return}
@@ -212,6 +260,7 @@ async function load(){
     if(r.status===401||r.status===403){try{localStorage.removeItem('hrdesk.view')}catch(e){}code=null;gate('That code was not accepted.');return}
     if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();all=one?(j?[{account:'practice',...j}]:[]):(Array.isArray(j)?j:[]);if(!all.length)last=null;err=null;render()}
   catch(e){err=e;chip('warn','NO SIGNAL');if(!last)$('#app').innerHTML=`<div class="p"><p class="now">Can't reach the live feed right now (${esc(e.message)}). It retries every 20 seconds.</p></div>`}}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;try{localStorage.setItem('hrdesk.tab',tab)}catch(e){}scrollTo(0,0);if(last)render()});
 load();setInterval(()=>{if(code)load()},EVERY);setInterval(()=>{if(last)render()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)load()});
 })();
