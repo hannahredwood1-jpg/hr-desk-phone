@@ -116,8 +116,8 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 </nav>
 <script>
 (()=>{
-const SUPA='https://geezsnswiltomzlxhias.supabase.co', KEY='sb_publishable_1al19JKYr00mZtEyNZzsnQ_PMaj2mwH', EVERY=20000;
-const INST={};  // PNTM models are all NQ (unknown engine -> NQ)
+const SRCS=[['https://gtzwxamwnuxjnamwmtyn.supabase.co','sb_publishable_nT4dl3lTbuF1fU4UQ2DNAQ_uk5TTrVy'],['https://geezsnswiltomzlxhias.supabase.co','sb_publishable_1al19JKYr00mZtEyNZzsnQ_PMaj2mwH']], EVERY=20000;   // new home first; the old project is read too until the move is finished (newest status per account wins)
+const INST={LEARNED_B:'NQ',GOLD_LONDON:'GC'};  // engine -> market (unknown engine: GC if its name says gold, else NQ)
 const MN={LEARNED_B:'Learned B',GOLD_LONDON:'Gold London',ECLIPSE:'Eclipse',STRIKE:'Strike',ECHO_CONT:'Strike',ANCHOR:'Anchor',ECHO:'Anchor',DRIVE:'Opening Drive'};   // PNTM engine names (BUILD 26: Learned B + Gold London)
 const mname=e=>MN[String(e||'').toUpperCase()]||e||'';
 const $=s=>document.querySelector(s);
@@ -158,7 +158,7 @@ function parse(th){const dec=[],orders=[],by={},parked=new Map();let pend=null,i
     om=tx.match(/^(T\d+): (?:resting )?limit [\d.]+ cancelled/);if(om){endOrd(om[1],'cancelled');continue}
     om=tx.match(/^(\S+) (long|short) limit ([\d.]+) parked:/);if(om){parked.set(om[1]+'|'+om[3],{eng:om[1],dir:om[2],px:+om[3],t});continue}
     om=tx.match(/^(\S+) limit ([\d.]+) unparked/);if(om){parked.delete(om[1]+'|'+om[2]);continue}
-    if(lv==='setup'){const q=tx.match(/^(\S+)\s+(\S+)\s+(long|short)\b/);pend=q?{t,eng:q[1],grade:q[2],dir:q[3]==='long'?1:-1,inst:INST[q[1]]||'NQ'}:null;continue}
+    if(lv==='setup'){const q=tx.match(/^(\S+)\s+(\S+)\s+(long|short)\b/);pend=q?{t,eng:q[1],grade:q[2],dir:q[3]==='long'?1:-1,inst:INST[q[1]]||(/GOLD|GC/i.test(q[1])?'GC':'NQ')}:null;continue}
     if(lv==='info'){const n=tx.match(/still needed \$([\d,]+), today's objective \$([\d,]+)/);if(n)info={need:+n[1].replace(/,/g,''),obj:+n[2].replace(/,/g,'')};continue}
     if(lv==='take'){const q=tx.match(/^ORDER (\S+): (buy|sell) (.+?) (limit|market|stop)\b.*?@ ([\d.]+) stop ([\d.]+)(?: target ([\d.]+))?(?:, no target)?, risk \$(\d+)/);
       if(q){const o={id:q[1],t,side:q[2],size:q[3],kind:q[4],entry:+q[5],stop:+q[6],target:q[7]!=null?+q[7]:null,risk:+q[8],eng:pend?pend.eng:'',status:'working'};orders.push(o);by[o.id]=o;if(o.eng)parked.delete(o.eng+'|'+o.entry.toFixed(2))}
@@ -169,6 +169,9 @@ function parse(th){const dec=[],orders=[],by={},parked=new Map();let pend=null,i
       if(pend){dec.push({...pend,take:false});pend=null}}}
   return{dec,orders,info,parked:[...parked.values()]}}
 function meter(l,u,mx,txt){const f=Math.max(0,Math.min(1,mx?u/mx:0)),k=f>.66?'bad':f>.33?'warn':'';return`<div class="meter"><div class="lab"><span>${l}</span><span>${txt}</span></div><div class="track"><div class="fill ${k}" style="width:${(f*100).toFixed(1)}%"></div></div></div>`}
+/* markets the bot is watching, from its own lines and trades (the status carries no market list) */
+function watching(s){const tx=[...(s.thoughts||[]).map(t=>t.text||t.msg||''),...(s.trades||[]).map(t=>(t.strategy||'')+' '+(t.symbol||'')),...(s.open_positions||[]).map(p=>(p.strategy||'')+' '+(p.symbol||''))].join('\n');
+  const nq=/LEARNED_B|\bM?NQ\b|ECLIPSE(?!_GC)/i.test(tx),gc=/GOLD_LONDON|\bM?GC\b|_GC\b|\bgold\b/i.test(tx);return nq&&gc?'NQ and gold':gc?'gold':nq?'NQ':'the market'}
 function feeds(){const now=Date.now(),today=tday(now),seen=new Map();
   for(const f of all){const s=f.status||{},ac=s.account||{},at=s.pushed_at||f.created_at,n=ac.number||acctNum(s)||f.account,age=(now-new Date(at))/1000;
     const o={id:f.account,label:s.label||f.account,num:n,day:(+ac.day_pnl||0)+(s.open_positions||[]).reduce((a,p)=>a+(+p.open_pnl||0),0),bal:ac.balance,age,at,today:tday(Date.parse(at))===today,stopped:!!s.sender_stopped||age>600,halted:!!s.halted,f};
@@ -220,7 +223,7 @@ function render(){
     :open.length?`<b>In a trade.</b> ${esc(open[0].side)} ${num(open.reduce((a,p)=>a+Math.abs(+p.qty||0),0))} ${esc(open[0].symbol)}${open.length>1?' · '+open.length+' units':''} · ${esc(mname(open[0].strategy))}.`
     :work?`<b>Order working.</b> ${esc(work.side)} ${esc(work.size)} @ ${num(work.entry)}, stop ${num(work.stop)}, ${work.target!=null?'target '+num(work.target):'no target'} (${esc(mname(work.eng))}).`
     :hb.status==='paused'?'<b>Paused.</b> No new entries; open trades are still managed. Resume from the Console on the Mac.'
-    :'<b>Flat and watching NQ.</b>'+(()=>{const pk=P.parked.filter(x=>tday(x.t)===today);return pk.length?' Parked (not at the broker yet): '+esc(pk.map(x=>`${mname(x.eng)} ${x.dir} limit ${num(x.px)}`).join(', '))+'.':''})();
+    :`<b>Flat and watching ${watching(s)}.</b>`+(()=>{const pk=P.parked.filter(x=>tday(x.t)===today);return pk.length?' Parked (not at the broker yet): '+esc(pk.map(x=>`${mname(x.eng)} ${x.dir} limit ${num(x.px)}`).join(', '))+'.':''})();
   const OS={working:['w','WORKING'],filled:['f','FILLED'],closed:['f','CLOSED'],expired:['x','EXPIRED'],cancelled:['x','CANCELLED'],parked:['x','PARKED'],replaced:['x','RE-PRICED']};
   const lv={take:'take',exit:'win',guard:'stop',skip:'skip',setup:'skip',critical:'loss',warning:'stop'};
   const isEval=!!ac.number&&!/PRAC/i.test(ac.number);
@@ -255,10 +258,13 @@ function render(){
   document.querySelectorAll('.accts button').forEach(b=>b.onclick=()=>{pick=b.dataset.id;try{localStorage.setItem('hrdesk.pick',pick)}catch(e){}render()})}
 async function load(){
   if(!code){gate();return}
-  const rpc=n=>fetch(SUPA+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:code}),cache:'no-store'});
-  try{let r=await rpc('hrdesk_read_all'),one=false;if(r.status===404){r=await rpc('hrdesk_read');one=true}
-    if(r.status===401||r.status===403){try{localStorage.removeItem('hrdesk.view')}catch(e){}code=null;gate('That code was not accepted.');return}
-    if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();all=one?(j?[{account:'practice',...j}]:[]):(Array.isArray(j)?j:[]);if(!all.length)last=null;err=null;render()}
+  const rpc=(u,k,n)=>fetch(u+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:k,'Content-Type':'application/json'},body:JSON.stringify({p_token:code}),cache:'no-store'});
+  const one=async([u,k])=>{let r=await rpc(u,k,'hrdesk_read_all'),single=false;if(r.status===404){r=await rpc(u,k,'hrdesk_read');single=true}
+    if(r.status===401||r.status===403)return{denied:true};if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return{rows:single?(j?[{account:'practice',...j}]:[]):(Array.isArray(j)?j:[])}};
+  try{const R=await Promise.allSettled(SRCS.map(one)),ok=R.filter(x=>x.status==='fulfilled'&&x.value.rows);
+    if(!ok.length){if(R.some(x=>x.status==='fulfilled'&&x.value.denied)){try{localStorage.removeItem('hrdesk.view')}catch(e){}code=null;gate('That code was not accepted.');return}
+      throw (R.find(x=>x.status==='rejected')||{}).reason||new Error('no feed')}
+    all=ok.flatMap(x=>x.value.rows);if(!all.length)last=null;err=null;render()}
   catch(e){err=e;chip('warn','NO SIGNAL');if(!last)$('#app').innerHTML=`<div class="p"><p class="now">Can't reach the live feed right now (${esc(e.message)}). It retries every 20 seconds.</p></div>`}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;try{localStorage.setItem('hrdesk.tab',tab)}catch(e){}scrollTo(0,0);if(last)render()});
 load();setInterval(()=>{if(code)load()},EVERY);setInterval(()=>{if(last)render()},15000);
