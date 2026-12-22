@@ -118,7 +118,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 (()=>{
 const SUPA='https://geezsnswiltomzlxhias.supabase.co', KEY='sb_publishable_1al19JKYr00mZtEyNZzsnQ_PMaj2mwH', EVERY=20000;
 const INST={};  // PNTM models are all NQ (unknown engine -> NQ)
-const MN={ECLIPSE:'Eclipse',STRIKE:'Strike',ECHO_CONT:'Strike',ANCHOR:'Anchor',ECHO:'Anchor'};   // PNTM Eclipse's models (18 Dec)
+const MN={LEARNED_B:'Learned B',GOLD_LONDON:'Gold London',ECLIPSE:'Eclipse',STRIKE:'Strike',ECHO_CONT:'Strike',ANCHOR:'Anchor',ECHO:'Anchor',DRIVE:'Opening Drive'};   // PNTM engine names (BUILD 26: Learned B + Gold London)
 const mname=e=>MN[String(e||'').toUpperCase()]||e||'';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
