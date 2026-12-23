@@ -117,8 +117,8 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 <script>
 (()=>{
 const SRCS=[['https://gtzwxamwnuxjnamwmtyn.supabase.co','sb_publishable_nT4dl3lTbuF1fU4UQ2DNAQ_uk5TTrVy'],['https://geezsnswiltomzlxhias.supabase.co','sb_publishable_1al19JKYr00mZtEyNZzsnQ_PMaj2mwH']], EVERY=20000;   // new home first; the old project is read too until the move is finished (newest status per account wins)
-const INST={LEARNED_B:'NQ',GOLD_LONDON:'GC'};  // engine -> market (unknown engine: GC if its name says gold, else NQ)
-const MN={LEARNED_B:'Learned B',GOLD_LONDON:'Gold London',ECLIPSE:'Eclipse',STRIKE:'Strike',ECHO_CONT:'Strike',ANCHOR:'Anchor',ECHO:'Anchor',DRIVE:'Opening Drive'};   // PNTM engine names (BUILD 26: Learned B + Gold London)
+const INST={LEARNED_B:'NQ',GOLD_LONDON:'GC',PULSE:'NQ',AURUM:'GC'};  // engine -> market (unknown engine: GC if its name says gold, else NQ)
+const MN={LEARNED_B:'Pulse',GOLD_LONDON:'Aurum',PULSE:'Pulse',AURUM:'Aurum',ECLIPSE:'Eclipse',STRIKE:'Strike',ECHO_CONT:'Strike',ANCHOR:'Anchor',ECHO:'Anchor',DRIVE:'Opening Drive'};   // PNTM engine names (Pulse = LEARNED_B on NQ, Aurum = GOLD_LONDON on gold; renamed 23 Dec)
 const mname=e=>MN[String(e||'').toUpperCase()]||e||'';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -158,7 +158,7 @@ function parse(th){const dec=[],orders=[],by={},parked=new Map();let pend=null,i
     om=tx.match(/^(T\d+): (?:resting )?limit [\d.]+ cancelled/);if(om){endOrd(om[1],'cancelled');continue}
     om=tx.match(/^(\S+) (long|short) limit ([\d.]+) parked:/);if(om){parked.set(om[1]+'|'+om[3],{eng:om[1],dir:om[2],px:+om[3],t});continue}
     om=tx.match(/^(\S+) limit ([\d.]+) unparked/);if(om){parked.delete(om[1]+'|'+om[2]);continue}
-    if(lv==='setup'){const q=tx.match(/^(\S+)\s+(\S+)\s+(long|short)\b/);pend=q?{t,eng:q[1],grade:q[2],dir:q[3]==='long'?1:-1,inst:INST[q[1]]||(/GOLD|GC/i.test(q[1])?'GC':'NQ')}:null;continue}
+    if(lv==='setup'){const q=tx.match(/^(\S+)\s+(\S+)\s+(long|short)\b/);pend=q?{t,eng:q[1],grade:q[2],dir:q[3]==='long'?1:-1,inst:INST[q[1].toUpperCase()]||(/GOLD|GC|AURUM/i.test(q[1])?'GC':'NQ')}:null;continue}
     if(lv==='info'){const n=tx.match(/still needed \$([\d,]+), today's objective \$([\d,]+)/);if(n)info={need:+n[1].replace(/,/g,''),obj:+n[2].replace(/,/g,'')};continue}
     if(lv==='take'){const q=tx.match(/^ORDER (\S+): (buy|sell) (.+?) (limit|market|stop)\b.*?@ ([\d.]+) stop ([\d.]+)(?: target ([\d.]+))?(?:, no target)?, risk \$(\d+)/);
       if(q){const o={id:q[1],t,side:q[2],size:q[3],kind:q[4],entry:+q[5],stop:+q[6],target:q[7]!=null?+q[7]:null,risk:+q[8],eng:pend?pend.eng:'',status:'working'};orders.push(o);by[o.id]=o;if(o.eng)parked.delete(o.eng+'|'+o.entry.toFixed(2))}
@@ -171,7 +171,7 @@ function parse(th){const dec=[],orders=[],by={},parked=new Map();let pend=null,i
 function meter(l,u,mx,txt){const f=Math.max(0,Math.min(1,mx?u/mx:0)),k=f>.66?'bad':f>.33?'warn':'';return`<div class="meter"><div class="lab"><span>${l}</span><span>${txt}</span></div><div class="track"><div class="fill ${k}" style="width:${(f*100).toFixed(1)}%"></div></div></div>`}
 /* markets the bot is watching, from its own lines and trades (the status carries no market list) */
 function watching(s){const tx=[...(s.thoughts||[]).map(t=>t.text||t.msg||''),...(s.trades||[]).map(t=>(t.strategy||'')+' '+(t.symbol||'')),...(s.open_positions||[]).map(p=>(p.strategy||'')+' '+(p.symbol||''))].join('\n');
-  const nq=/LEARNED_B|\bM?NQ\b|ECLIPSE(?!_GC)/i.test(tx),gc=/GOLD_LONDON|\bM?GC\b|_GC\b|\bgold\b/i.test(tx);return nq&&gc?'NQ and gold':gc?'gold':nq?'NQ':'the market'}
+  const nq=/LEARNED_B|\bPULSE\b|\bM?NQ\b|ECLIPSE(?!_GC)/i.test(tx),gc=/GOLD_LONDON|\bAURUM\b|\bM?GC\b|_GC\b|\bgold\b/i.test(tx);return nq&&gc?'NQ and gold':gc?'gold':nq?'NQ':'the market'}
 function feeds(){const now=Date.now(),today=tday(now),seen=new Map();
   for(const f of all){const s=f.status||{},ac=s.account||{},at=s.pushed_at||f.created_at,n=ac.number||acctNum(s)||f.account,age=(now-new Date(at))/1000;
     const o={id:f.account,label:s.label||f.account,num:n,day:(+ac.day_pnl||0)+(s.open_positions||[]).reduce((a,p)=>a+(+p.open_pnl||0),0),bal:ac.balance,age,at,today:tday(Date.parse(at))===today,stopped:!!s.sender_stopped||age>600,halted:!!s.halted,f};
