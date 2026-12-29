@@ -258,7 +258,7 @@ function flowCard(s){const O=s.order_flow;if(!O||typeof O!=='object')return'';co
   ${L.length?`<div class="fl-lv">${L.map(l=>{const [t,c]=ST[l.state]||[String(l.state||'').toUpperCase(),''];return`<div class="${n&&l.name===n.name?'near':''}"><span>${esc(nm(l))}</span><b class="${c}">${t}</b><em>${l.price==null?'—':num(l.price)}</em></div>`}).join('')}</div>`:''}
   ${tp.length?`<div class="fl-tp"><div class="fl-tph"><span>Buyers vs sellers · last ${tp.length} s</span><span><b class="up">+${B.toLocaleString('en-US')}</b> / <b class="dn">−${S.toLocaleString('en-US')}</b></span></div><svg viewBox="0 0 300 50" preserveAspectRatio="none">${tp.map((r,i)=>{const w=300/60,x=(60-tp.length+i)*w,hb=(+r.buy||0)/mx*23,hs=(+r.sell||0)/mx*23;return`<rect x="${x.toFixed(1)}" y="${(25-hb).toFixed(1)}" width="${(w-.6).toFixed(1)}" height="${hb.toFixed(1)}" fill="#2fd36b" fill-opacity="${(.35+.65*i/tp.length).toFixed(2)}"/><rect x="${x.toFixed(1)}" y="25" width="${(w-.6).toFixed(1)}" height="${hs.toFixed(1)}" fill="#f2475f" fill-opacity="${(.35+.65*i/tp.length).toFixed(2)}"/>`}).join('')}</svg></div>`:''}
   ${O.candle?`<div class="fl-cd"><span>High-volume candle</span><b class="${O.candle.box_height!=null&&O.candle.box_max!=null&&O.candle.box_height<=O.candle.box_max?'fl-a':''}">${O.candle.box_height!=null&&O.candle.box_max!=null?(O.candle.box_height<=O.candle.box_max?'TIGHT RANGE':'RANGE TOO WIDE'):'—'}</b><em>vol ${(+O.candle.volume||0).toLocaleString('en-US')} / ${(+O.candle.volume_record||0).toLocaleString('en-US')}</em><p>${esc((v=>v.charAt(0).toUpperCase()+v.slice(1))(W(O.candle.verdict||'')))}</p></div>`:''}
-  <p class="fl-n">Updates every 20 s here; the desk app on your Mac updates every second.</p></div>`}
+  <p class="fl-n">Updates every 5 s here; the desk app on your Mac updates every second.</p></div>`}
 function eclCard(s){let X=s.eclipse||s.eclipses;if(!X)return'';const L=Array.isArray(X)?X:[X];X=L.find(x=>x.open)||L.find(x=>x.on!==false);if(!X)return'';
   const per=(X.settings&&X.settings.check_every_min||30)*60,el=(Date.now()-Date.parse(s.pushed_at||0))/1000,left=X.seconds_to_check==null?null:Math.max(0,X.seconds_to_check-(isFinite(el)?el:0)),f=left==null?0:1-left/per,C=2*Math.PI*33;
   const tr=String(X.trend||'OFF').toUpperCase(),col=tr==='UP'?'var(--good)':tr==='DOWN'?'var(--bad)':'var(--ink3)',w=W[X.would]||['',X.would==null?'WAITING FOR THE BAND':String(X.would).toUpperCase()];
@@ -343,7 +343,7 @@ async function load(){
     all=ok.flatMap(x=>x.value.rows);if(!all.length)last=null;err=null;render()}
   catch(e){err=e;chip('warn','NO SIGNAL');if(!last)$('#app').innerHTML=`<div class="p"><p class="now">Can't reach the live feed right now (${esc(e.message)}). It retries every 20 seconds.</p></div>`}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;try{localStorage.setItem('hrdesk.tab',tab)}catch(e){}scrollTo(0,0);if(last)render()});
-load();setInterval(()=>{if(code)load()},EVERY);setInterval(()=>{if(last)render()},15000);
+(async function loop(){try{await load()}catch(e){}setTimeout(()=>{if(code)loop();else setTimeout(loop,EVERY)},last&&last.status&&last.status.order_flow?5000:EVERY)})();   // 5 s while Flow's summary is coming in (Build BUILD 44), else 20 ssetInterval(()=>{if(last)render()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)load()});
 })();
 </script>
